@@ -490,6 +490,20 @@ function build(){
   draw(0);
 }
 function local(e){const r=hero.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
+// is a click on or near the big orange mark? undo the mark's rotation, then test against an ellipse that hugs its outline, plus a margin
+const mark=hero.querySelector('.big');
+function nearMark(e,margin=28){
+  if(!mark)return false;
+  const r=mark.getBoundingClientRect(),cs=getComputedStyle(mark);
+  const w=parseFloat(cs.width),h=parseFloat(cs.height);
+  if(!(w>0&&h>0))return false;
+  let ang=0;const m=cs.transform.match(/^matrix\(([^,]+),\s*([^,]+)/);if(m)ang=Math.atan2(+m[2],+m[1]);
+  const dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);
+  const lx=dx*Math.cos(-ang)-dy*Math.sin(-ang),ly=dx*Math.sin(-ang)+dy*Math.cos(-ang);
+  // the persimmon fills its 888x865 box almost edge to edge; centre sits a touch above the middle
+  const cx=w*(444/888)-w/2,cy=h*(432/865)-h/2,rx=w/2+margin,ry=h/2+margin;
+  return ((lx-cx)/rx)**2+((ly-cy)/ry)**2<=1;
+}
 function hit(p){
   let best=null,bd=1e9;
   for(const f of fl.concat(extra)){if(f.dead)continue;const x=f.hx*W+f.ox,y=f.hy*H+f.oy,d=Math.hypot(p.x-x,p.y-y);if(d<f.size*.75+8&&d<bd){bd=d;best=f}}
@@ -556,7 +570,7 @@ function up(e){
   if(grab){grab.vx=Math.max(-1800,Math.min(1800,grab.vx));grab.vy=Math.max(-1800,Math.min(1800,grab.vy));grab.vr+=grab.vx*.6;grab=null;hero.classList.remove('grabbing')}
   else if(tap&&down.f){const f=down.f;f.vr+=(Math.random()<.5?-1:1)*rnd(700,1000);f.vy-=260;f.vs+=9}
   else if(tap&&!down.f){
-    const f=make(p.x/W,p.y/H,Math.round(rnd(22,46)),Math.floor(rnd(0,4)),true);extra.push(f);
+    const f=make(p.x/W,p.y/H,Math.round(rnd(22,46)),nearMark(e)?Math.floor(rnd(1,4)):Math.floor(rnd(0,4)),true);extra.push(f);
     const live=extra.filter(x=>!x.dead);if(live.length>10)live[0].dead=true;
   }
   down=null;
