@@ -1,6 +1,0 @@
-.git
-README.md
-Dockerfile
-.dockerignore
-.env*
-node_modules
