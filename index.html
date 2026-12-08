@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>persimmon studio</title>
+<meta name="description" content="persimmon studio is a small design studio for brand identity, web, email and product pages.">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<meta name="theme-color" content="#FBF8F1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,100..1000&display=swap" rel="stylesheet">
+<style>
+/* VOICE light mode: white paper, near-black type, orange only as the accent
+   IDEA a produce label: one flat fruit, a lowercase name, lots of clean paper around it
+   PICTURE the persimmon mark drawn very large on parchment, cropped off the right edge
+   COLOUR barely warm parchment ground #FBF8F1, ink #141414, persimmon #FF6F19 on the mark, pills and small details only
+   TYPE DM Sans throughout (wordmark semibold at -6%), lowercase, light for big lines
+   MOTION hero flowers drift, dodge the cursor, spring back; tap spins, drag throws, empty tap pops one; static under reduced motion
+   LAYOUT laptop: nav, white hero with title low-left and giant mark bleeding right; phone: title, mark, buttons stacked */
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:light;--bg:#FBF8F1;--ink:#141414;--soft:#6f6a62;--or:#FF6F19;--line:#ebe4d6;--card:#f4efe5}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 "DM Sans","Helvetica Neue",Arial,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(5vw,16px)}
+.band{padding-block:clamp(56px,8vw,120px)}
+h1,h2,h3{font-weight:400;letter-spacing:-.02em;margin:0}
+h1{font-size:clamp(40px,5.4vw,72px);line-height:1.02;font-weight:300;text-wrap:balance}
+h2{font-size:clamp(30px,3.6vw,48px);line-height:1.05;text-wrap:balance}
+h3{font-size:22px;font-weight:500;line-height:1.2}
+p{margin:0}
+.mk{display:block;fill:var(--or)}
+/* brand flowers: the calyx as loose shapes, secondary palette, used sparingly */
+.fl{position:absolute;display:block;fill:currentColor;pointer-events:none;transform:rotate(var(--r,0deg));aspect-ratio:1;height:auto}
+
+/* nav */
+header{position:sticky;top:0;z-index:5;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.nav{display:flex;align-items:center;gap:24px;height:72px}
+.brand{display:inline-block;text-decoration:none;font-weight:600;font-size:22px;line-height:1.6;letter-spacing:-.06em;white-space:nowrap;font-optical-sizing:auto}
+/* lockup: mark is 1.46em tall with the x-height band centred on it */
+.brand .mk{display:inline-block;width:1.5em;height:1.46em;vertical-align:-.482em;margin-right:.19em}
+.links{display:flex;gap:28px;margin-left:auto}
+.links a{text-decoration:none;color:var(--soft)}
+.links a:hover{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 22px;border-radius:999px;background:var(--ink);color:var(--bg);text-decoration:none;font-weight:500;white-space:nowrap;transition:transform .2s,background .2s}
+.btn:hover{transform:translateY(-1px)}
+.btn.or{background:var(--or);color:#fff}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px #d8cfbf}
+.btn:focus-visible,a:focus-visible{outline:2px solid var(--or);outline-offset:3px}
+/* hero */
+.hero{background:var(--bg);position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
+.hero .wrap{position:relative;min-height:min(88svh,840px);display:grid;align-content:end;padding-block:clamp(56px,7vw,96px)}
+/* the outer svg has no viewBox, so it needs its own aspect-ratio or browsers fall back to a 150px-tall box */
+.hero .big{--w:clamp(560px,66vw,1200px);position:absolute;width:var(--w);height:auto;aspect-ratio:888/865;right:calc((100% - 100vw)/2 - var(--w)*.16);top:46%;transform:translateY(-50%) rotate(-8deg);transition:transform 1.2s cubic-bezier(.2,.8,.2,1)}
+.hero:hover .big{transform:translateY(-50%) rotate(-2deg)}
+.hero .txt{position:relative;z-index:2;max-width:min(500px,46vw)}
+.field{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.fl2{position:absolute;left:0;top:0;fill:currentColor;will-change:transform}
+.fl2 svg{display:block;width:100%;height:100%}
+.hero{touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.hero svg,.hero a{-webkit-user-drag:none}
+.hero.grab{cursor:grab}
+.hero.grabbing{cursor:grabbing}
+.hero p.lede{margin-top:22px;font-size:clamp(18px,1.6vw,21px);color:var(--soft);max-width:30em}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+/* ticker */
+.tick{border-bottom:1px solid var(--line);overflow:hidden;white-space:nowrap}
+.tick .track{display:flex;width:max-content;animation:slide var(--dur,40s) linear infinite;will-change:transform}
+.tick .grp{display:flex;flex:none;align-items:center;gap:30px;padding:18px 30px 18px 0;font-size:20px;font-weight:300}
+.tick .tf{width:28px;height:28px;flex:none;fill:currentColor;transform:rotate(var(--r))}
+@keyframes slide{to{transform:translateX(var(--shift,-50%))}}
+.tick .w{white-space:pre;cursor:default}
+.tick .l{font-weight:300;transition:font-weight .22s cubic-bezier(.2,.8,.2,1)}
+/* each letter keeps its resting width, so thicker letters only look bolder and the row never moves */
+.tick .lk .l{display:inline-flex;justify-content:center}
+/* about */
+.about{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:40px;align-items:start}
+.lab{color:var(--soft);font-size:15px;padding-top:12px}
+.about h2{font-weight:300}
+.about h2 em{font-style:normal}
+/* services */
+.svc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:48px}
+.svc article{background:var(--bg);border:1px solid var(--line);border-radius:28px;padding:32px 28px 30px;display:grid;gap:14px;align-content:start}
+.svc .ico{width:56px;height:56px}
+.svc p{color:var(--soft)}
+/* work */
+.head{display:flex;align-items:end;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.note{font-size:14px;color:var(--soft)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:40px}
+.tile{text-decoration:none;display:grid;gap:14px}
+.art{aspect-ratio:4/3;border-radius:28px;border:1px solid var(--line);overflow:hidden;position:relative}
+.art svg{position:absolute;inset:0;width:100%;height:100%;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.tile:hover .art svg{transform:scale(1.04)}
+.tile{width:100%;appearance:none;border:0;background:none;padding:0;text-align:left;color:inherit;font:inherit;cursor:pointer}
+.tile:focus-visible{outline:2px solid var(--or);outline-offset:6px;border-radius:30px}
+.art img{position:absolute;display:block;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.art.shot{background:#f2ece1}
+.art.shot img{inset:0;width:100%;height:100%;object-fit:cover;object-position:top center}
+.tile:hover .art.shot img{transform:scale(1.03)}
+/* emails: columns of real emails, top first, that rise a little on hover */
+.art.mails{background:var(--card)}
+.art.mails img{top:10%;width:30%;height:auto;border-radius:12px 12px 0 0;box-shadow:0 18px 40px rgba(20,20,20,.12)}
+.art.mails img:nth-child(1){left:4%;top:16%}.art.mails img:nth-child(2){left:35%}.art.mails img:nth-child(3){left:66%;top:16%}
+.tile:hover .art.mails img{transform:translateY(-4%)}
+.tile p.d{color:var(--soft);font-size:15px;margin-top:-6px}
+.tile .go{display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:500;color:var(--ink);margin-top:-2px}
+.tile .go i{font-style:normal;color:var(--or);transition:transform .3s}
+.tile:hover .go i{transform:translateX(4px)}
+/* case study: a full-screen sheet that slides up over the page, like the portfolio */
+html.lock{overflow:hidden}
+.case{position:fixed;inset:0;z-index:60;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;transform:translateY(100%);visibility:hidden;transition:transform .8s cubic-bezier(.75,0,.15,1),visibility 0s .8s}
+.case.open{transform:none;visibility:visible;transition:transform .8s cubic-bezier(.75,0,.15,1),visibility 0s}
+.case:focus{outline:none}
+.cx{position:fixed;top:16px;right:max(3vw,16px);z-index:2;display:inline-flex;align-items:center;gap:10px;min-height:42px;padding:0 18px;border-radius:999px;border:0;background:var(--ink);color:var(--bg);font-weight:500;font-size:14px;line-height:1;font-family:inherit;cursor:pointer}
+.cx i{position:relative;width:12px;height:12px}.cx i::before,.cx i::after{content:"";position:absolute;left:0;top:5px;width:12px;height:2px;border-radius:2px;background:currentColor;transform:rotate(45deg)}.cx i::after{transform:rotate(-45deg)}
+.cx:hover{background:var(--or)}.cx:focus-visible{outline:2px solid var(--or);outline-offset:3px}
+.ci{max-width:1240px;margin:0 auto;padding:clamp(84px,13vh,140px) max(5vw,16px) 0}
+.ck{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--soft)}.ck b{color:var(--or);font-weight:600}
+.ct{margin:14px 0 0;font-weight:300;font-size:clamp(56px,10vw,168px);line-height:.9;letter-spacing:-.055em}
+.csub{margin:18px 0 0;font-size:clamp(20px,2vw,30px);line-height:1.2;letter-spacing:-.02em;color:var(--soft);max-width:22em}
+.chero{margin:clamp(36px,6vh,72px) 0 0;aspect-ratio:16/9;border-radius:28px;overflow:hidden;position:relative;background:var(--card) center/cover no-repeat;border:1px solid var(--line)}
+.chero.mails img{position:absolute;display:block;width:24%;height:auto;top:9%;border-radius:14px 14px 0 0;box-shadow:0 24px 50px rgba(20,20,20,.14)}
+.chero.mails img:nth-child(1){left:10%;top:15%}.chero.mails img:nth-child(2){left:38%}.chero.mails img:nth-child(3){left:66%;top:15%}
+.cgrid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(28px,6vw,100px);margin-top:clamp(44px,8vh,96px)}
+.cfacts{border-collapse:collapse;width:100%;font-size:15px;align-self:start}
+.cfacts td{padding:14px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.cfacts tr:first-child td{border-top:1px solid var(--line)}
+.cfacts td:first-child{width:34%;color:var(--soft)}
+.clead{margin:0;font-weight:300;font-size:clamp(22px,2.1vw,32px);line-height:1.25;letter-spacing:-.02em}
+.cblk{margin-top:clamp(28px,5vh,48px)}
+.cblk h3,.cmh h3{margin:0 0 12px;font-size:14px;font-weight:600;color:var(--or)}
+.cblk ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.cblk li{padding:13px 0;border-bottom:1px solid var(--line);font-size:16px;line-height:1.4}
+.cshots{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,1.6vw,22px);margin-top:clamp(52px,9vh,110px)}
+.cshots figure{margin:0}.cshots .full{grid-column:1/-1}
+.cshots img{display:block;width:100%;height:auto;border-radius:20px;border:1px solid var(--line);background:var(--card)}
+.cshots figcaption{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:14px;color:var(--soft)}
+.cshots figcaption::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--or)}
+.cmails{margin-top:clamp(60px,10vh,120px)}
+.cmh{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:18px}
+.cmh p{margin:0;font-weight:300;font-size:clamp(22px,2.1vw,32px);line-height:1.1;letter-spacing:-.02em}
+.cnav{display:flex;gap:8px}
+.cnav button{width:46px;height:46px;border-radius:50%;border:1.5px solid #d8cfbf;background:none;color:var(--ink);font-size:16px;cursor:pointer;transition:border-color .2s,color .2s,opacity .2s}
+.cnav button:hover:not(:disabled){border-color:var(--or);color:var(--or)}.cnav button:disabled{opacity:.3;cursor:default}
+.crow{display:flex;gap:clamp(12px,1.4vw,20px);overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:4px}
+.crow::-webkit-scrollbar{display:none}
+.cm{flex:none;width:clamp(200px,19vw,280px);scroll-snap-align:start}
+.cm button{display:block;width:100%;padding:0;border:1px solid var(--line);border-radius:20px;background:var(--card);cursor:zoom-in;aspect-ratio:3/4;overflow:hidden}
+.cm img{display:block;width:100%;height:100%;object-fit:cover;object-position:top;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.cm button:hover img,.cm button:focus-visible img{transform:scale(1.04)}.cm button:focus-visible{outline:2px solid var(--or);outline-offset:3px}
+.cm p{margin:12px 0 2px;font-size:14px;line-height:1.4}.cm span{display:block;font-size:14px;line-height:1.4;color:var(--soft)}
+.cstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,3vw,48px);margin-top:clamp(60px,10vh,120px);border-top:1px solid var(--line);padding-top:clamp(24px,4vh,40px)}
+.cstats b{display:block;font-weight:300;font-size:clamp(48px,7vw,112px);line-height:.95;letter-spacing:-.05em}
+.cstats span{display:block;margin-top:10px;font-size:14px;color:var(--soft)}
+.cnext{display:block;width:100%;margin:clamp(68px,12vh,150px) 0 0;padding:clamp(28px,5vh,48px) 0 clamp(48px,9vh,96px);border:0;border-top:1px solid var(--line);background:none;color:var(--ink);text-align:left;font-family:inherit;cursor:pointer}
+.cnext small{display:block;font-size:14px;color:var(--soft)}
+.cnext span{display:block;margin-top:12px;font-weight:300;font-size:clamp(48px,8vw,140px);line-height:.9;letter-spacing:-.055em;transition:color .3s}
+.cnext:hover span,.cnext:focus-visible span{color:var(--or)}.cnext:focus-visible{outline:none}
+/* full email viewer */
+.lb{position:fixed;inset:0;z-index:70;background:rgba(20,20,20,.9);overflow-y:auto;overscroll-behavior:contain;opacity:0;visibility:hidden;transition:opacity .35s,visibility 0s .35s;cursor:zoom-out}
+.lb.open{opacity:1;visibility:visible;transition:opacity .35s,visibility 0s}
+.lb:focus{outline:none}
+.lb img{display:block;width:min(640px,92vw);height:auto;margin:clamp(70px,10vh,110px) auto 8vh;border-radius:16px;cursor:default}
+.lb .cx{z-index:3;background:var(--bg);color:var(--ink)}
+@media(max-width:820px){.cgrid,.cshots,.cstats{grid-template-columns:minmax(0,1fr)}.cnav{display:none}}
+@media(prefers-reduced-motion:reduce){.case,.case.open,.lb,.lb.open{transition:none}.cm img,.art img{transition:none}}
+.meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.meta span{color:var(--soft)}
+/* contact */
+.contact{background:var(--bg);color:var(--ink);position:relative;overflow:hidden;border-top:1px solid var(--line)}
+.contact .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(32px,5vw,80px);align-items:start}
+.contact h2{font-size:clamp(36px,5vw,68px);font-weight:300}
+.contact .intro p{margin-top:16px;font-size:20px;color:var(--soft);max-width:26em}
+.contact .mail{color:var(--or);overflow-wrap:anywhere}
+.form,.done{background:#fffdf8;border:1px solid var(--line);border-radius:28px;padding:clamp(20px,3vw,36px);display:grid;gap:20px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.fld{display:grid;gap:8px;margin:0;padding:0;border:0;min-width:0}
+.fld>span,.fld legend{font-size:15px;color:var(--soft);padding:0;margin-bottom:8px}
+.fld>span{margin-bottom:0}
+input[type=text],input[type=email],textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid #e2dacb;border-radius:14px;padding:12px 14px;min-height:48px;width:100%;transition:border-color .15s,box-shadow .15s}
+textarea{resize:vertical;min-height:132px;line-height:1.5}
+input:focus,textarea:focus{outline:none;border-color:var(--or);box-shadow:0 0 0 3px color-mix(in srgb,var(--or) 22%,transparent)}
+.bad{border-color:#c8371e!important}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{position:relative;cursor:pointer}
+.chip input{position:absolute;opacity:0;width:1px;height:1px}
+.chip span{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid #e2dacb;background:var(--bg);transition:background .15s,border-color .15s,color .15s;white-space:nowrap}
+.chip input:checked+span{background:var(--or);border-color:var(--or);color:#fff}
+.chip input:focus-visible+span{outline:2px solid var(--or);outline-offset:3px}
+.row{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.form button{border:0;cursor:pointer;font:inherit;font-weight:500}
+.err{color:#c8371e;font-size:15px;margin:0}
+.done{justify-items:start;align-content:start}
+.done[hidden],.form[hidden]{display:none}
+.done .dmk{width:56px;height:56px;fill:var(--or);transform:rotate(-12deg)}
+.done p{color:var(--soft);max-width:32em}
+.done button{cursor:pointer;font:inherit;font-weight:500;border:0}
+.mail{font-weight:500;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1.5px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-block:28px;color:var(--soft);font-size:15px}
+footer a{text-decoration:none}
+@media(max-width:1080px){.hide-s{display:none}}
+@media(max-width:760px){.hero .wrap{min-height:0;align-content:start;padding-top:0}.hero .big{position:relative;width:min(120vw,820px);max-width:none;right:auto;top:auto;transform:rotate(-8deg);margin:-14vw 0 8px;justify-self:center}.hero:hover .big{transform:rotate(-2deg)}.hero .txt{max-width:680px}}
+@media(max-width:900px){.contact .wrap{grid-template-columns:minmax(0,1fr)}.links{display:none}.svc{grid-template-columns:minmax(0,1fr)}.about{grid-template-columns:minmax(0,1fr);gap:12px}}
+@media(max-width:600px){
+ .nav .btn{display:none}
+ .grid{grid-template-columns:minmax(0,1fr)}
+ .two{grid-template-columns:minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:reduce){.tick .track{animation:none}.hero .big,.art svg,.btn{transition:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="f" viewBox="163 144 550 550"><path fill-rule="evenodd" d="M664.921 169.927C622.888 145.206 575.555 171.466 536.283 189.462C512.861 200.189 491.927 211.27 475.33 231.608C468.479 239.999 463.723 251.701 455.94 258.875C453.446 261.173 449.691 262.535 446.31 262.522C433.278 262.491 419.373 233.242 411.229 223.706C404.695 216.063 396.944 209.155 388.592 203.551C372.483 192.723 353.423 188.094 335.167 182.281C295.692 169.706 232.181 149.271 204.946 195.147C193.719 214.055 196.885 237.314 192.415 258.267C176.927 330.852 187.064 378.192 259.226 410.005C265.836 412.918 278.71 416.894 281.825 423.929C282.642 425.771 283.155 427.684 282.927 429.71C282.667 432.021 281.161 434.858 279.35 436.378C274.411 440.538 266.457 443.09 260.556 446.028C251.792 450.398 244.218 455.672 236.873 462.131C208.442 487.124 172.12 559.817 172.563 597.867C173.026 638.121 203.408 670.358 243.877 671.96C259.726 672.587 274.176 668.337 289.335 664.487C364.257 645.472 382.867 655.775 428.908 585.323C432.239 580.226 436.931 574.71 443.605 574.97C452.338 575.305 458.081 587.514 461.152 594.41C479.174 634.834 506.535 662.538 551.848 668.401C565.861 670.212 580.044 669.116 593.969 670.946C609.995 673.061 625.225 678.127 641.574 678.33C679.263 678.799 704.136 650.43 704.288 613.608C704.351 597.696 698.525 582.815 696.366 567.162C693.643 547.4 692.599 528.416 685.64 509.426C665.396 454.197 607.134 443.362 600.884 428.14C600.802 427.355 600.725 426.57 600.731 425.778C600.826 413.722 633.184 405.812 642.568 400.348C650.604 395.668 657.424 389.862 663.338 382.7C691.82 348.196 709.987 241.626 692.193 200.372C686.475 187.113 677.326 177.221 664.921 169.927Z M472.558 390.065C490.767 405.727 490.525 429.864 476.859 448.4C469.711 458.107 455.302 462.288 443.759 461.564C369.868 456.908 413.472 346.648 472.558 390.065Z"/></symbol>
+ <symbol id="m" viewBox="0 0 888 865"><path d="M194.646 94.0605C276.851 2.23481 429.028 -13.2303 543.923 9.03809C606.988 21.2625 676.203 46.5872 720.194 95.2109C727.69 103.492 734.73 112.392 740.688 121.828C745.929 130.138 750.173 141.797 757.368 148.403C765.676 156.029 776.912 161.605 785.917 168.7C804.66 183.474 819.85 200.96 833.075 220.696C914.072 341.559 901.875 542.088 811.176 654.657C797.885 671.153 782.412 685.171 764.155 696.12C755.637 701.226 742.935 704.806 735.992 711.419C727.065 719.92 722.172 736.076 714.862 746.597C697.045 772.225 673.354 794.202 647.006 811.062C603.093 839.174 554.515 856.617 502.577 862.538C455.634 867.888 410.483 861.478 364.736 851.249C288.068 834.116 207.251 804.919 157.068 741.032C147.222 729.064 138.469 716.548 131.285 702.816C126.969 694.56 123.981 683.777 117.844 676.795C110.39 668.306 97.267 662.074 88.3281 654.634C70.1558 639.496 54.7305 619.7 43.0625 599.272C-25.4429 479.322 -10.5047 306.196 75.71 198.136C91.5077 178.334 110.198 159.556 131.784 145.974C143.368 138.682 158.066 133.808 168.525 125.36C178.949 116.955 185.707 104.039 194.646 94.0605ZM664.921 169.927C622.888 145.206 575.555 171.466 536.283 189.462C512.861 200.189 491.927 211.27 475.33 231.608C468.479 239.999 463.723 251.701 455.94 258.875C453.446 261.173 449.691 262.535 446.31 262.522C433.278 262.491 419.373 233.242 411.229 223.706C404.695 216.063 396.944 209.155 388.592 203.551C372.483 192.723 353.423 188.094 335.167 182.281C295.692 169.706 232.181 149.271 204.946 195.147C193.719 214.055 196.885 237.314 192.415 258.267C176.927 330.852 187.064 378.192 259.226 410.005C265.836 412.918 278.71 416.894 281.825 423.929C282.642 425.771 283.155 427.684 282.927 429.71C282.667 432.021 281.161 434.858 279.35 436.378C274.411 440.538 266.457 443.09 260.556 446.028C251.792 450.398 244.218 455.672 236.873 462.131C208.442 487.124 172.12 559.817 172.563 597.867C173.026 638.121 203.408 670.358 243.877 671.96C259.726 672.587 274.176 668.337 289.335 664.487C364.257 645.472 382.867 655.775 428.908 585.323C432.239 580.226 436.931 574.71 443.605 574.97C452.338 575.305 458.081 587.514 461.152 594.41C479.174 634.834 506.535 662.538 551.848 668.401C565.861 670.212 580.044 669.116 593.969 670.946C609.995 673.061 625.225 678.127 641.574 678.33C679.263 678.799 704.136 650.43 704.288 613.608C704.351 597.696 698.525 582.815 696.366 567.162C693.643 547.4 692.599 528.416 685.64 509.426C665.396 454.197 607.134 443.362 600.884 428.14C600.802 427.355 600.725 426.57 600.731 425.778C600.826 413.722 633.184 405.812 642.568 400.348C650.604 395.668 657.424 389.862 663.338 382.7C691.82 348.196 709.987 241.626 692.193 200.372C686.475 187.113 677.326 177.221 664.921 169.927Z"/><path d="M472.558 390.065C490.767 405.727 490.525 429.864 476.859 448.4C469.711 458.107 455.302 462.288 443.759 461.564C369.868 456.908 413.472 346.648 472.558 390.065Z"/></symbol>
+</svg>
+
+<header>
+ <div class="wrap nav">
+  <a class="brand" href="#top" aria-label="persimmon studio home"><svg class="mk"><use href="#m"/></svg>persimmon studio</a>
+  <nav class="links" aria-label="main"><a href="#work">work</a><a href="#services">services</a><a href="#about">about</a><a href="#contact">contact</a></nav>
+  <a class="btn" href="#contact">start a project</a>
+ </div>
+</header>
+
+<main id="top">
+ <section class="hero">
+  <div class="field" id="field" aria-hidden="true"></div>
+  <div class="wrap">
+   <svg class="mk big" role="img" aria-label="persimmon studio mark"><use href="#m"/></svg>
+   <div class="txt">
+    <h1>a small design studio for brands that want to feel good.</h1>
+    <p class="lede">brand identity, websites and email, made simply and with care.</p>
+    <div class="cta"><a class="btn or" href="#contact">start a project</a><a class="btn ghost" href="#work">see the work</a></div>
+    <p class="note" style="margin-top:20px">first draft: copy and contact details are placeholders.</p>
+   </div>
+  </div>
+ </section>
+
+ <div class="tick" aria-hidden="true"><div class="track" id="tick"></div></div>
+
+ <section class="band" id="about">
+  <div class="wrap about">
+   <p class="lab">about</p>
+   <h2>persimmon studio makes <em>clean, friendly</em> brands and websites that are easy to use and nice to look at. we keep things simple, sweat the details and stay close to the people we work with.</h2>
+  </div>
+ </section>
+
+ <section class="band" id="services" style="padding-top:0">
+  <div class="wrap">
+   <h2>what we do</h2>
+   <div class="svc" id="svc"></div>
+  </div>
+ </section>
+
+ <section class="band" id="work" style="padding-top:0">
+  <div class="wrap">
+   <div class="head"><h2>selected work</h2><p class="note">our designers have worked on these projects.</p></div>
+   <div class="grid" id="grid"></div>
+  </div>
+ </section>
+
+ <section class="band contact" id="contact">
+  <svg class="fl hide-s" style="left:2%;bottom:9%;width:40px;height:40px;--r:20deg;color:#87614A" aria-hidden="true"><use href="#f"/></svg><svg class="fl" style="right:2%;top:7%;width:30px;height:30px;--r:-25deg;color:#F8C34B" aria-hidden="true"><use href="#f"/></svg>
+  <div class="wrap">
+   <div class="intro">
+    <h2>got a project in mind?</h2>
+    <p>tell us a little about it and we'll get back to you. or email <a class="mail" href="mailto:hello@persimmon.studio">hello@persimmon.studio</a></p>
+   </div>
+   <form class="form" id="form" novalidate>
+    <div class="two">
+     <label class="fld"><span>name</span><input id="f-name" name="name" type="text" autocomplete="name" required></label>
+     <label class="fld"><span>email</span><input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" required></label>
+    </div>
+    <fieldset class="fld">
+     <legend>what do you need?</legend>
+     <div class="chips">
+      <label class="chip"><input type="checkbox" name="need" value="brand identity" id="f-n1"><span>brand identity</span></label>
+      <label class="chip"><input type="checkbox" name="need" value="website" id="f-n2"><span>website</span></label>
+      <label class="chip"><input type="checkbox" name="need" value="email design" id="f-n3"><span>email design</span></label>
+      <label class="chip"><input type="checkbox" name="need" value="something else" id="f-n4"><span>something else</span></label>
+     </div>
+    </fieldset>
+    <label class="fld"><span>tell us about it</span><textarea id="f-msg" name="message" rows="5" required></textarea></label>
+    <div class="row">
+     <button class="btn or" type="submit">send it</button>
+     <p class="err" id="f-err" role="alert"></p>
+    </div>
+   </form>
+   <div class="done" id="done" hidden tabindex="-1">
+    <svg class="dmk" aria-hidden="true"><use href="#f"/></svg>
+    <h3 id="done-h">thanks</h3>
+    <p>this is a draft page, so nothing was actually sent. on the live site this is where the message goes to the studio inbox.</p>
+    <button class="btn ghost" type="button" id="again">send another</button>
+   </div>
+  </div>
+ </section>
+</main>
+<div class="case" id="case" role="dialog" aria-modal="true" aria-labelledby="ct" tabindex="-1">
+ <button class="cx" id="cclose" type="button">close<i aria-hidden="true"></i></button>
+ <div class="ci" id="ci"></div>
+</div>
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="full email" tabindex="-1">
+ <button class="cx" id="lclose" type="button">close<i aria-hidden="true"></i></button>
+ <img id="lbi" alt="">
+</div>
+
+
+<footer>
+ <div class="wrap"><span>© 2026 persimmon studio</span><span><a href="#work">work</a> · <a href="#contact">contact</a></span></div>
+</footer>
+
+<script>
+{
+// ticker: two identical groups, each at least a screen wide and ending in its own gap, so sliding by exactly one group loops with no seam
+const tags=['brand identity','web design','email design','product pages','art direction','design systems','shopify sites','social graphics'];
+const cols=['#FF6F19','#7DB76A','#87614A','#F8C34B'];
+const one=tags.map((t,i)=>`<span class="w">${[...t].map(c=>`<span class="l">${c}</span>`).join('')}</span><svg class="tf" style="color:${cols[i%4]};--r:${(i*37)%90-45}deg"><use href="#f"/></svg>`).join('');
+const track=document.getElementById('tick');
+let tickW=-1;
+const fillTick=()=>{
+  const vw=track.parentElement.clientWidth;if(vw===tickW)return;tickW=vw;
+  track.innerHTML=`<div class="grp">${one}</div>`;
+  const g=track.firstElementChild,w1=g.getBoundingClientRect().width||1;
+  const reps=Math.max(1,Math.ceil(vw/w1));
+  g.innerHTML=one.repeat(reps);
+  const ls=[...g.querySelectorAll('.l')],ws=ls.map(l=>l.getBoundingClientRect().width);
+  ls.forEach((l,i)=>{l.style.width=ws[i]+'px'});
+  g.classList.add('lk');
+  track.appendChild(g.cloneNode(true));
+  const gw=g.getBoundingClientRect().width;
+  // slide by a fixed pixel distance, so a word that thickens on hover can't nudge the loop
+  track.style.setProperty('--shift',(-gw).toFixed(2)+'px');
+  track.style.setProperty('--dur',(gw/55).toFixed(1)+'s');
+};
+fillTick();
+const tro=new ResizeObserver(fillTick);tro.observe(track.parentElement);
+document.fonts&&document.fonts.ready.then(()=>{tickW=-1;fillTick()});
+// hover weight: the word under a mouse thickens, the letter under it most, easing down by distance
+const MIN=300,MAX=900,BASE=480,R=70;
+let curW=null,mx=0,my=0,on=false,raf=0;
+const rest=w=>{for(const l of w.children)l.style.fontWeight=''};
+// runs every frame while the mouse is over the ticker, since the words keep sliding under a still cursor
+const frame=()=>{raf=0;if(!on)return;
+  const el=document.elementFromPoint(mx,my),w=el&&el.closest?el.closest('.tick .w'):null;
+  if(w!==curW){if(curW)rest(curW);curW=w}
+  if(curW)for(const l of curW.children){const r=l.getBoundingClientRect(),d=Math.abs(mx-(r.left+r.width/2)),k=Math.max(0,1-d/R);
+    l.style.fontWeight=Math.round(BASE+(MAX-BASE)*k*k*(3-2*k));}
+  raf=requestAnimationFrame(frame);
+};
+track.addEventListener('pointermove',e=>{
+  if(e.pointerType!=='mouse')return;
+  mx=e.clientX;my=e.clientY;on=true;if(!raf)raf=requestAnimationFrame(frame);
+});
+track.addEventListener('pointerleave',()=>{on=false;if(curW)rest(curW);curW=null});
+
+const svc=[
+ {t:'brand identity',d:'logos, type, colour and the little rules that keep it all feeling like you.',s:'<circle cx="28" cy="28" r="24" fill="var(--or)"/><circle cx="28" cy="28" r="7" fill="var(--card)"/>'},
+ {t:'websites',d:'design for sites that load fast, read clearly and are easy to keep updated.',s:'<rect x="4" y="10" width="48" height="36" rx="10" fill="var(--or)"/><rect x="12" y="20" width="22" height="5" rx="2.5" fill="var(--card)"/><rect x="12" y="30" width="32" height="5" rx="2.5" fill="var(--card)"/>'},
+ {t:'email design',d:'campaigns and automated flows that look as good in the inbox as the rest of the brand.',s:'<rect x="4" y="12" width="48" height="34" rx="10" fill="var(--or)"/><path d="M10 20l18 13 18-13" fill="none" stroke="var(--card)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>'}
+];
+document.getElementById('svc').innerHTML=svc.map(x=>`<article><svg class="ico" viewBox="0 0 56 56" aria-hidden="true">${x.s}</svg><h3>${x.t}</h3><p>${x.d}</p></article>`).join('');
+
+// selected work: one tile per project, each opens a case study sheet (same structure as adam's portfolio)
+const IMGS={"img/work/email-airtag.jpg": [1200, 7354], "img/work/email-cables.jpg": [1200, 6923], "img/work/email-carbon-black.jpg": [1200, 4705], "img/work/email-olde-dublin.jpg": [1200, 6937], "img/work/email-rocky-point.jpg": [1200, 9120], "img/work/email-rustic-brown.jpg": [1200, 4825], "img/work/email-statik-blaze.jpg": [1200, 4606], "img/work/email-statik-laborday.jpg": [1200, 5278], "img/work/email-statik-powerstand.jpg": [1200, 5746], "img/work/email-statik-state10k.jpg": [1200, 5895], "img/work/email-statik-state5k.jpg": [1200, 5901], "img/work/email-statik-travel.jpg": [1200, 7819], "img/work/email-tempo.jpg": [1200, 6439], "img/work/email-tracking.jpg": [1200, 6726], "img/work/email-wallpapers.jpg": [1200, 6521], "img/work/nomad-bf.jpg": [1800, 1379], "img/work/nomad-cover.jpg": [2400, 1529], "img/work/nomad-end.jpg": [1800, 1379], "img/work/nomad-start.jpg": [1800, 1382]};
+const CASES=[
+ {id:'nomad',title:'nomad goods',kind:'web, e-commerce, campaigns',years:'2021–2026',sub:'five years designing a tech accessories brand’s website',
+  tile:{c:'shot',img:'img/work/nomad-end.jpg',alt:'nomad home page after its redesign, with a floating white menu over a watch band launch'},
+  d:'two full redesigns, a move to shopify hydrogen and 300+ product pages.',
+  img:'img/work/nomad-cover.jpg',
+  facts:[['role','senior web & graphic designer'],['years','2021 to 2026'],['team','in-house, with a development agency'],['scope','web, product pages, ads, email']],
+  lead:'five years as nomad’s main web and graphic designer: two full redesigns, the move to shopify hydrogen, and every new product page along the way.',
+  did:['helped lead the 2021 website redesign','designed and built more than 300 product pages','helped move the store from shogun to shopify hydrogen','led and designed the 2024 redesign, and helped build it','took over design direction after the creative director left'],
+  shots:[
+   {src:'img/work/nomad-start.jpg',cap:'where it started, 2021',alt:'nomad home page in 2021: a black top bar and a large photo of a brown leather iphone 13 case'},
+   {src:'img/work/nomad-end.jpg',cap:'where it ended',alt:'nomad home page after the redesign: a floating white menu over a stratos watch band launch, with category tiles below'},
+   {src:'img/work/nomad-bf.jpg',cap:'the black friday version',full:true,alt:'nomad home page dressed for black friday: products laid out on yellow with handwritten notes and a sitewide savings headline'}],
+  emails:[{title:'a small collection of nomad emails',items:[
+   ['Upgrade your EDC with Rustic Brown.','Plus, mix & match to get 15% off 👀','img/work/email-rustic-brown.jpg','nomad email for the rustic brown leather collection'],
+   ['This band’s unlike any other 🏄‍♂️','Built for all-day sun and surf.','img/work/email-rocky-point.jpg','nomad email for the rocky point band'],
+   ['Mag Wallet just got a new look 👀','And it’s in our best leather yet.','img/work/email-olde-dublin.jpg','nomad email for the leather mag wallet in olde dublin leather'],
+   ['NEW COLORWAYS ARE HERE 👀','Inspired by the California coast.','img/work/email-tempo.jpg','nomad email for new tempo band and rugged keychain colors'],
+   ['New wallpapers, designed by Nomad.','Inspired by California’s landscape.','img/work/email-wallpapers.jpg','nomad email for a free wallpaper collection'],
+   ['Keep tabs on what matters.','Plus, bundle & save on trackers.','img/work/email-tracking.jpg','nomad email for its tracking products'],
+   ['Engineered for the Elements.','Waterproof FKM. Grade 2 titanium. Zero compromises.','img/work/email-carbon-black.jpg','nomad email for the rocky point band in carbon black'],
+   ['Your one-stop shop for cables.','Plus, a new addition to the lineup 👀','img/work/email-cables.jpg','nomad email for its cable collection'],
+   ['Your AirTag, but better 👀','The finishing touch for your EDC.','img/work/email-airtag.jpg','nomad email for airtag accessories']]}],
+  stats:[['200+','email designs'],['300+','product page designs'],['400+','skus launched']]},
+ {id:'statik',title:'statik',kind:'email in klaviyo',years:'2026',sub:'rebuilding the email program',
+  tile:{c:'mails',imgs:['img/work/email-statik-travel.jpg','img/work/email-statik-state5k.jpg','img/work/email-statik-blaze.jpg']},
+  d:'product emails, and a rebuild of every automated email in klaviyo.',
+  hero:['img/work/email-statik-state10k.jpg','img/work/email-statik-state5k.jpg','img/work/email-statik-travel.jpg'],
+  facts:[['role','designer'],['year','2026'],['platform','klaviyo'],['scope','automated emails, campaigns, product emails']],
+  lead:'product emails for statik, and a rebuild of every one of its automated emails in klaviyo, from the welcome series to the win-back emails.',
+  did:['rebuilt all of statik’s automated emails in klaviyo','designed product emails and sale campaigns'],
+  shots:[],
+  emails:[{title:'a small collection of statik emails',items:[
+   ['Going Somewhere?','These products fit perfectly on your carry. No bulk, only power.','img/work/email-statik-travel.jpg','statik travel essentials email'],
+   ['Engineered to disappear.','Minimal in form, powerful in function, and always there when your battery isn’t.','img/work/email-statik-state5k.jpg','statik email for the state 5k power bank'],
+   ['Blaze Orange. Finally.','SmartCharge (Gen 2) in a color that won’t disappear in your bag.','img/work/email-statik-blaze.jpg','statik email for smartcharge gen 2 in blaze orange'],
+   ['Snap. Charge. Keep moving.','2x the life cycle of standard lithium-ion. Statik State 10k','img/work/email-statik-state10k.jpg','statik email for the state 10k power bank'],
+   ['Missing Monday off already? So are we.','Chargers, mounts and cables, all 20% off sitewide this week.','img/work/email-statik-laborday.jpg','statik labor day sale email'],
+   ['Is there anything this cable can’t do?','Integrated kickstand, ultra fast charging, super durable nylon.','img/work/email-statik-powerstand.jpg','statik email for the powerstand cable']]}],
+  stats:[]}
+];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const tileArt=c=>c.tile.c==='shot'?`<div class="art shot"><img src="${c.tile.img}" alt="${esc(c.tile.alt)}" loading="lazy" decoding="async"></div>`
+ :`<div class="art mails">${c.tile.imgs.map(s=>`<img src="${s}" alt="" loading="lazy" decoding="async">`).join('')}</div>`;
+document.getElementById('grid').innerHTML=CASES.map((c,k)=>`<button class="tile" type="button" data-case="${k}" aria-haspopup="dialog">${tileArt(c)}<div class="meta"><h3>${c.title}</h3><span>${c.kind}</span></div><p class="d">${c.d}</p><span class="go">view project <i aria-hidden="true">&#8594;</i></span></button>`).join('');
+
+const caseEl=document.getElementById('case'),ci=document.getElementById('ci'),lb=document.getElementById('lb'),lbi=document.getElementById('lbi');
+const calm=matchMedia('(prefers-reduced-motion: reduce)');
+let caseOpen=false,caseRet=null,lbRet=null;
+const wh=s=>IMGS[s]||[16,9];
+function caseHTML(c,k){
+ const nx=CASES[(k+1)%CASES.length];
+ const hero=c.hero?`<div class="chero mails" role="img" aria-label="${esc(c.title)} emails">${c.hero.map(s=>`<img src="${s}" alt="" loading="lazy" decoding="async">`).join('')}</div>`
+  :`<div class="chero" role="img" aria-label="${esc(c.title)} cover" style="background-image:url(${c.img})"></div>`;
+ const shots=c.shots.length?`<div class="cshots">${c.shots.map(s=>`<figure class="${s.full?'full':''}"><img src="${s.src}" width="${wh(s.src)[0]}" height="${wh(s.src)[1]}" alt="${esc(s.alt)}" loading="lazy" decoding="async"><figcaption>${esc(s.cap)}</figcaption></figure>`).join('')}</div>`:'';
+ const mails=c.emails.map(g=>`<div class="cmails"><div class="cmh"><div><h3>emails</h3><p>${esc(g.title)}</p></div><div class="cnav"><button type="button" data-dir="-1" aria-label="previous emails">&#8592;</button><button type="button" data-dir="1" aria-label="more emails">&#8594;</button></div></div>
+  <div class="crow">${g.items.map(([t,sb,src,alt])=>`<div class="cm"><button type="button" data-full="${src}" data-alt="${esc(alt)}" aria-label="open the full email: ${esc(t)}"><img src="${src}" alt="" loading="lazy" decoding="async"></button><p>${esc(t)}</p><span>${esc(sb)}</span></div>`).join('')}</div></div>`).join('');
+ const stats=c.stats.length?`<div class="cstats">${c.stats.map(([n,l])=>`<div><b>${esc(n)}</b><span>${esc(l)}</span></div>`).join('')}</div>`:'';
+ return `<div class="ck"><b>${String(k+1).padStart(2,'0')}/${String(CASES.length).padStart(2,'0')}</b><span>${esc(c.kind)}</span><span>${esc(c.years)}</span></div>
+  <h2 class="ct" id="ct">${esc(c.title)}</h2><p class="csub">${esc(c.sub)}</p>${hero}
+  <div class="cgrid"><table class="cfacts">${c.facts.map(([a,b])=>`<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('')}</table>
+   <div><p class="clead">${esc(c.lead)}</p><div class="cblk"><h3>what was done</h3><ul>${c.did.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div></div>
+  ${shots}${mails}${stats}
+  <button class="cnext" type="button" data-next="${(k+1)%CASES.length}"><small>next project</small><span>${esc(nx.title)}</span></button>`;
+}
+function openCase(k){
+ const c=CASES[k];ci.innerHTML=caseHTML(c,k);caseEl.scrollTop=0;
+ ci.querySelectorAll('.crow').forEach(row=>{const nav=row.previousElementSibling.querySelectorAll('.cnav button');
+  const upd=()=>{nav[0].disabled=row.scrollLeft<4;nav[1].disabled=row.scrollLeft>row.scrollWidth-row.clientWidth-4};
+  nav.forEach(b=>b.addEventListener('click',()=>row.scrollBy({left:+b.dataset.dir*row.clientWidth*.8,behavior:calm.matches?'auto':'smooth'})));
+  row.addEventListener('scroll',upd,{passive:true});requestAnimationFrame(upd)});
+ if(!caseOpen){caseRet=document.activeElement;caseOpen=true;document.documentElement.classList.add('lock');caseEl.classList.add('open')}
+ setTimeout(()=>caseEl.focus({preventScroll:true}),30);
+}
+function closeLb(){if(!lb.classList.contains('open'))return;lb.classList.remove('open');lbRet&&lbRet.focus({preventScroll:true})}
+function closeCase(){if(!caseOpen)return;closeLb();caseOpen=false;caseEl.classList.remove('open');document.documentElement.classList.remove('lock');caseRet&&caseRet.focus&&caseRet.focus({preventScroll:true})}
+function openLb(src,alt){lbi.src=src;lbi.alt=alt;lb.scrollTop=0;lb.classList.add('open');setTimeout(()=>lb.focus({preventScroll:true}),30)}
+document.getElementById('grid').addEventListener('click',e=>{const b=e.target.closest('[data-case]');if(b)openCase(+b.dataset.case)});
+ci.addEventListener('click',e=>{const m=e.target.closest('[data-full]'),n=e.target.closest('[data-next]');
+ if(m){lbRet=m;openLb(m.dataset.full,m.dataset.alt)}
+ if(n)openCase(+n.dataset.next)});
+document.getElementById('cclose').addEventListener('click',closeCase);
+document.getElementById('lclose').addEventListener('click',closeLb);
+lb.addEventListener('click',e=>{if(e.target===lb)closeLb()});
+addEventListener('keydown',e=>{
+ if(e.key==='Escape'){if(lb.classList.contains('open'))closeLb();else closeCase();return}
+ if(e.key!=='Tab'||!caseOpen)return; // keep focus inside the open sheet
+ const box=lb.classList.contains('open')?lb:caseEl,f=[...box.querySelectorAll('button,a[href]')].filter(x=>x.offsetParent!==null||getComputedStyle(x).position==='fixed');
+ if(!f.length)return;
+ if(!box.contains(document.activeElement)){e.preventDefault();f[0].focus();return}
+ if(e.shiftKey&&document.activeElement===f[0]){e.preventDefault();f[f.length-1].focus()}
+ else if(!e.shiftKey&&document.activeElement===f[f.length-1]){e.preventDefault();f[0].focus()}
+});
+}
+</script>
+<script>
+// playful hero: calyx flowers drift, bob and spin, dodge the cursor, spring back, spin on tap, drag and throw, click empty space to pop a new one
+{
+const hero=document.querySelector('.hero'),field=document.getElementById('field');
+const COLS=['#FF6F19','#7DB76A','#87614A','#F8C34B'];
+const WIDE=[[.07,.14,44,0],[.33,.10,30,3],[.50,.19,62,1],[.93,.86,54,2],[.90,.09,38,3]];
+const NARROW=[[.08,.05,40,0],[.91,.035,34,3],[.89,.40,30,1]];
+const still=matchMedia('(prefers-reduced-motion: reduce)');
+let W=0,H=0,fl=[],extra=[],ptr={x:-9e3,y:-9e3,vx:0,vy:0,t:0,in:false},grab=null,run=false,last=0,layout='';
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function make(hx,hy,size,col,pop){
+  const el=document.createElement('div');el.className='fl2';
+  el.style.cssText=`width:${size}px;height:${size}px;margin:${-size/2}px 0 0 ${-size/2}px;color:${COLS[col]}`;
+  el.innerHTML='<svg><use href="#f"/></svg>';
+  field.appendChild(el);
+  const f={el,hx,hy,size,ox:0,oy:0,vx:pop?rnd(-80,80):0,vy:pop?rnd(-140,-40):0,rot:rnd(-40,40),vr:0,spin:rnd(6,14)*(Math.random()<.5?-1:1),s:pop?0:1,vs:0,ts:1,ph:rnd(0,6.28),amp:rnd(5,10),sp:rnd(.6,1.1),hot:0,dead:false};
+  if(pop)f.vr=f.spin*40;
+  return f;
+}
+function build(){
+  const r=hero.getBoundingClientRect();W=r.width;H=r.height;
+  const want=W>760?'w':'n';
+  if(want!==layout){
+    fl.forEach(f=>f.el.remove());extra.forEach(f=>f.el.remove());extra=[];
+    fl=(want==='w'?WIDE:NARROW).map(([x,y,s,c])=>make(x,y,s,c,false));layout=want;
+  }
+  draw(0);
+}
+function local(e){const r=hero.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
+function hit(p){
+  let best=null,bd=1e9;
+  for(const f of fl.concat(extra)){if(f.dead)continue;const x=f.hx*W+f.ox,y=f.hy*H+f.oy,d=Math.hypot(p.x-x,p.y-y);if(d<f.size*.75+8&&d<bd){bd=d;best=f}}
+  return best;
+}
+function step(f,dt,t){
+  const x0=f.hx*W,y0=f.hy*H;
+  // gentle drift target
+  const bx=Math.cos(t*f.sp*.7+f.ph)*f.amp*.6,by=Math.sin(t*f.sp+f.ph)*f.amp;
+  if(f===grab){
+    const nx=ptr.x-x0,ny=ptr.y-y0;f.vx=(nx-f.ox)/Math.max(dt,.001);f.vy=(ny-f.oy)/Math.max(dt,.001);f.ox=nx;f.oy=ny;f.ts=1.25;
+  }else{
+    let ax=-38*(f.ox-bx)-6.5*f.vx,ay=-38*(f.oy-by)-6.5*f.vy;
+    if(ptr.in){
+      const dx=x0+f.ox-ptr.x,dy=y0+f.oy-ptr.y,d=Math.hypot(dx,dy)||1,R=130+f.size;
+      if(d<R){const k=(1-d/R)**2;ax+=dx/d*3600*k+ptr.vx*k*9;ay+=dy/d*3600*k+ptr.vy*k*9;f.vr+=(dx*ptr.vy-dy*ptr.vx)/d*k*.008}
+      f.ts=d<f.size*.8?1.2:1;
+    }else f.ts=f.dead?0:1;
+    if(f.dead)f.ts=0;
+    f.vx+=ax*dt;f.vy+=ay*dt;f.ox+=f.vx*dt;f.oy+=f.vy*dt;
+  }
+  // spin settles back to its slow drift
+  f.vr+=(f.spin-f.vr)*Math.min(1,dt*1.6);f.rot+=f.vr*dt;
+  // bouncy scale
+  f.vs+=(-170*(f.s-f.ts)-11*f.vs)*dt;f.s+=f.vs*dt;
+  if(f.dead&&f.s<.02){f.el.remove();return false}
+  return true;
+}
+function draw(dt){
+  const t=performance.now()/1000;
+  extra=extra.filter(f=>dt?step(f,dt,t):true);
+  for(const f of fl)if(dt)step(f,dt,t);
+  for(const f of fl.concat(extra)){
+    const x=f.hx*W+f.ox,y=f.hy*H+f.oy,s=Math.max(0,f.s);
+    f.el.style.transform=`translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) rotate(${f.rot.toFixed(1)}deg) scale(${s.toFixed(3)})`;
+  }
+}
+function loop(now){
+  if(!run)return;
+  const dt=Math.min(.033,(now-(last||now))/1000);last=now;
+  ptr.vx*=.86;ptr.vy*=.86;
+  draw(dt);requestAnimationFrame(loop);
+}
+function start(){if(run||still.matches)return;run=true;last=0;requestAnimationFrame(loop)}
+function stop(){run=false}
+let down=null;
+hero.addEventListener('pointermove',e=>{
+  const p=local(e),now=performance.now(),dt=Math.max(8,now-ptr.t)/1000;
+  if(ptr.in){ptr.vx=(p.x-ptr.x)/dt;ptr.vy=(p.y-ptr.y)/dt;const m=1600,v=Math.hypot(ptr.vx,ptr.vy);if(v>m){ptr.vx*=m/v;ptr.vy*=m/v}}
+  ptr.x=p.x;ptr.y=p.y;ptr.t=now;ptr.in=true;
+  if(down&&!grab&&down.f&&Math.hypot(p.x-down.x,p.y-down.y)>6){grab=down.f;hero.classList.add('grabbing')}
+  if(!grab)hero.classList.toggle('grab',!!hit(p));
+});
+hero.addEventListener('pointerleave',e=>{if(!grab){ptr.in=false;hero.classList.remove('grab')}});
+hero.addEventListener('pointerdown',e=>{
+  if(still.matches||e.target.closest('a,button'))return;
+  const p=local(e);ptr.x=p.x;ptr.y=p.y;ptr.in=true;
+  down={x:p.x,y:p.y,t:performance.now(),f:hit(p)};
+  if(down.f)try{hero.setPointerCapture(e.pointerId)}catch(_){}
+});
+function up(e){
+  if(!down)return;
+  const p=local(e),tap=Math.hypot(p.x-down.x,p.y-down.y)<=6&&performance.now()-down.t<400;
+  if(grab){grab.vx=Math.max(-1800,Math.min(1800,grab.vx));grab.vy=Math.max(-1800,Math.min(1800,grab.vy));grab.vr+=grab.vx*.6;grab=null;hero.classList.remove('grabbing')}
+  else if(tap&&down.f){const f=down.f;f.vr+=(Math.random()<.5?-1:1)*rnd(700,1000);f.vy-=260;f.vs+=9}
+  else if(tap&&!down.f){
+    const f=make(p.x/W,p.y/H,Math.round(rnd(22,46)),Math.floor(rnd(0,4)),true);extra.push(f);
+    const live=extra.filter(x=>!x.dead);if(live.length>10)live[0].dead=true;
+  }
+  down=null;
+  if(e.pointerType!=='mouse')ptr.in=false;
+}
+hero.addEventListener('pointerup',up);
+hero.addEventListener('dragstart',e=>e.preventDefault());
+hero.addEventListener('pointercancel',()=>{down=null;grab=null;ptr.in=false;hero.classList.remove('grabbing')});
+// on touch, dragging a flower should not scroll the page
+hero.addEventListener('touchstart',e=>{if(still.matches)return;const t=e.touches[0];if(t&&!e.target.closest('a,button')&&hit(local(t)))e.preventDefault()},{passive:false});
+const ro=new ResizeObserver(build);ro.observe(hero);
+const io=new IntersectionObserver(es=>{es[0].isIntersecting&&!document.hidden?start():stop()});io.observe(hero);
+document.addEventListener('visibilitychange',()=>document.hidden?stop():start());
+still.addEventListener?.('change',()=>{still.matches?(stop(),fl.concat(extra).forEach(f=>{f.ox=f.oy=0;f.s=1}),draw(0)):start()});
+build();start();
+}
+</script>
+<script>
+{
+const form=document.getElementById('form'),done=document.getElementById('done'),err=document.getElementById('f-err');
+const nm=document.getElementById('f-name'),em=document.getElementById('f-email'),msg=document.getElementById('f-msg');
+const okMail=v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim());
+let draft={};try{draft=JSON.parse(localStorage.getItem('ps-contact')||'{}')}catch(_){}
+if(draft.name)nm.value=draft.name;if(draft.email)em.value=draft.email;if(draft.message)msg.value=draft.message;
+(draft.need||[]).forEach(v=>{const c=form.querySelector(`input[name=need][value="${CSS.escape(v)}"]`);if(c)c.checked=true});
+const save=()=>{try{localStorage.setItem('ps-contact',JSON.stringify({name:nm.value,email:em.value,message:msg.value,need:[...form.querySelectorAll('input[name=need]:checked')].map(c=>c.value)}))}catch(_){}};
+form.addEventListener('input',e=>{e.target.classList.remove('bad');err.textContent='';save()});
+form.addEventListener('submit',e=>{
+  e.preventDefault();
+  const bad=[];
+  [nm,em,msg].forEach(x=>x.classList.remove('bad'));
+  if(!nm.value.trim())bad.push(nm);
+  if(!okMail(em.value))bad.push(em);
+  if(!msg.value.trim())bad.push(msg);
+  if(bad.length){bad.forEach(x=>x.classList.add('bad'));err.textContent=bad[0]===em&&em.value.trim()?'that email doesn\u2019t look quite right':'a couple of fields still need filling in';bad[0].focus();return}
+  document.getElementById('done-h').textContent='thanks, '+nm.value.trim().split(/\s+/)[0].toLowerCase();
+  form.hidden=true;done.hidden=false;done.focus();
+  try{localStorage.removeItem('ps-contact')}catch(_){}
+});
+document.getElementById('again').addEventListener('click',()=>{form.reset();done.hidden=true;form.hidden=false;nm.focus()});
+}
+</script>
+</body>
+</html>
