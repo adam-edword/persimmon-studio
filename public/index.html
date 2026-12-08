@@ -191,6 +191,9 @@ input:focus,textarea:focus{outline:none;border-color:var(--or);box-shadow:0 0 0 
 .row{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .form button{border:0;cursor:pointer;font:inherit;font-weight:500}
 .err{color:#c8371e;font-size:15px;margin:0}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.form{position:relative}
+.form button:disabled{opacity:.6;cursor:progress;transform:none}
 .done{justify-items:start;align-content:start}
 .done[hidden],.form[hidden]{display:none}
 .done .dmk{width:56px;height:56px;fill:var(--or);transform:rotate(-12deg)}
@@ -233,7 +236,6 @@ footer a{text-decoration:none}
     <h1>a small design studio for brands that want to feel good.</h1>
     <p class="lede">brand identity, websites and email, made simply and with care.</p>
     <div class="cta"><a class="btn or" href="#contact">start a project</a><a class="btn ghost" href="#work">see the work</a></div>
-    <p class="note" style="margin-top:20px">first draft: copy and contact details are placeholders.</p>
    </div>
   </div>
  </section>
@@ -269,6 +271,7 @@ footer a{text-decoration:none}
     <p>tell us a little about it and we'll get back to you. or email <a class="mail" href="mailto:hello@persimmon.studio">hello@persimmon.studio</a></p>
    </div>
    <form class="form" id="form" novalidate>
+    <div class="hp" aria-hidden="true"><label>company <input type="text" name="company" id="f-hp" tabindex="-1" autocomplete="off"></label></div>
     <div class="two">
      <label class="fld"><span>name</span><input id="f-name" name="name" type="text" autocomplete="name" required></label>
      <label class="fld"><span>email</span><input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" required></label>
@@ -291,7 +294,7 @@ footer a{text-decoration:none}
    <div class="done" id="done" hidden tabindex="-1">
     <svg class="dmk" aria-hidden="true"><use href="#f"/></svg>
     <h3 id="done-h">thanks</h3>
-    <p>this is a draft page, so nothing was actually sent. on the live site this is where the message goes to the studio inbox.</p>
+    <p>your message is in our inbox. we’ll get back to you soon, usually within a couple of days.</p>
     <button class="btn ghost" type="button" id="again">send another</button>
    </div>
   </div>
@@ -581,14 +584,27 @@ if(draft.name)nm.value=draft.name;if(draft.email)em.value=draft.email;if(draft.m
 (draft.need||[]).forEach(v=>{const c=form.querySelector(`input[name=need][value="${CSS.escape(v)}"]`);if(c)c.checked=true});
 const save=()=>{try{localStorage.setItem('ps-contact',JSON.stringify({name:nm.value,email:em.value,message:msg.value,need:[...form.querySelectorAll('input[name=need]:checked')].map(c=>c.value)}))}catch(_){}};
 form.addEventListener('input',e=>{e.target.classList.remove('bad');err.textContent='';save()});
-form.addEventListener('submit',e=>{
+const btn=form.querySelector('button[type=submit]'),hp=document.getElementById('f-hp');let busy=false;
+form.addEventListener('submit',async e=>{
   e.preventDefault();
+  if(busy)return;
   const bad=[];
   [nm,em,msg].forEach(x=>x.classList.remove('bad'));
   if(!nm.value.trim())bad.push(nm);
   if(!okMail(em.value))bad.push(em);
   if(!msg.value.trim())bad.push(msg);
   if(bad.length){bad.forEach(x=>x.classList.add('bad'));err.textContent=bad[0]===em&&em.value.trim()?'that email doesn\u2019t look quite right':'a couple of fields still need filling in';bad[0].focus();return}
+  busy=true;btn.disabled=true;const label=btn.textContent;btn.textContent='sending\u2026';err.textContent='';
+  let r=null;
+  try{
+    r=await fetch('/api/contact',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name:nm.value.trim(),email:em.value.trim(),message:msg.value.trim(),need:[...form.querySelectorAll('input[name=need]:checked')].map(c=>c.value),company:hp.value})});
+  }catch(_){}
+  busy=false;btn.disabled=false;btn.textContent=label;
+  if(!r||!r.ok){
+    const s=r?r.status:0;
+    err.textContent=s===429?'that\u2019s a lot of messages. give it a few minutes and try again':s===422?'a couple of fields still need filling in':'that didn\u2019t send. try again, or email us directly';
+    return;
+  }
   document.getElementById('done-h').textContent='thanks, '+nm.value.trim().split(/\s+/)[0].toLowerCase();
   form.hidden=true;done.hidden=false;done.focus();
   try{localStorage.removeItem('ps-contact')}catch(_){}
