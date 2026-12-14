@@ -52,8 +52,7 @@ header{position:sticky;top:0;z-index:5;border-bottom:1px solid var(--line);backg
 .hero{background:var(--bg);position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
 .hero .wrap{position:relative;min-height:min(88svh,840px);display:grid;align-content:end;padding-block:clamp(56px,7vw,96px)}
 /* the outer svg has no viewBox, so it needs its own aspect-ratio or browsers fall back to a 150px-tall box */
-.hero .big{--w:clamp(560px,66vw,1200px);position:absolute;width:var(--w);height:auto;aspect-ratio:888/865;right:calc((100% - 100vw)/2 - var(--w)*.16);top:46%;transform:translateY(-50%) rotate(-8deg);transition:transform 1.2s cubic-bezier(.2,.8,.2,1)}
-.hero:hover .big{transform:translateY(-50%) rotate(-2deg)}
+.hero .big{--w:clamp(560px,66vw,1200px);position:absolute;width:var(--w);height:auto;aspect-ratio:888/865;right:calc((100% - 100vw)/2 - var(--w)*.16);top:46%;transform:translateY(-50%) rotate(-8deg)}
 .hero .txt{position:relative;z-index:2;max-width:min(500px,46vw)}
 .field{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
 .fl2{position:absolute;left:0;top:0;fill:currentColor;will-change:transform}
@@ -203,14 +202,14 @@ input:focus,textarea:focus{outline:none;border-color:var(--or);box-shadow:0 0 0 
 footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-block:28px;color:var(--soft);font-size:15px}
 footer a{text-decoration:none}
 @media(max-width:1080px){.hide-s{display:none}}
-@media(max-width:760px){.hero .wrap{min-height:0;align-content:start;padding-top:0;grid-template-columns:minmax(0,1fr)}.hero .big{--mw:min(120vw,820px);position:relative;width:var(--mw);max-width:none;right:auto;top:auto;transform:rotate(-8deg);margin:-14vw 0 8px calc((100% - var(--mw))/2);justify-self:start}.hero:hover .big{transform:rotate(-2deg)}.hero .txt{max-width:min(680px,100%);width:100%}.hero h1,.hero p.lede{overflow-wrap:break-word}}
+@media(max-width:760px){.hero .wrap{min-height:0;align-content:start;padding-top:0;grid-template-columns:minmax(0,1fr)}.hero .big{--mw:min(120vw,820px);position:relative;width:var(--mw);max-width:none;right:auto;top:auto;transform:rotate(-8deg);margin:-14vw 0 8px calc((100% - var(--mw))/2);justify-self:start}.hero .txt{max-width:min(680px,100%);width:100%}.hero h1,.hero p.lede{overflow-wrap:break-word}}
 @media(max-width:900px){.contact .wrap{grid-template-columns:minmax(0,1fr)}.links{display:none}.svc{grid-template-columns:minmax(0,1fr)}.about{grid-template-columns:minmax(0,1fr);gap:12px}}
 @media(max-width:600px){
  .nav .btn{display:none}
  .grid{grid-template-columns:minmax(0,1fr)}
  .two{grid-template-columns:minmax(0,1fr)}
 }
-@media(prefers-reduced-motion:reduce){.tick .track{animation:none}.hero .big,.art svg,.btn{transition:none}html{scroll-behavior:auto}}
+@media(prefers-reduced-motion:reduce){.tick .track{animation:none}.art svg,.btn{transition:none}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
@@ -469,6 +468,7 @@ const COLS=['#FF6F19','#7DB76A','#87614A','#F8C34B'];
 const WIDE=[[.07,.14,44,0],[.33,.10,30,3],[.50,.19,62,1],[.93,.86,54,2],[.90,.09,38,3]];
 const NARROW=[[.08,.05,40,0],[.91,.035,34,3],[.89,.40,30,1]];
 const still=matchMedia('(prefers-reduced-motion: reduce)');
+const CAP=40; // most flowers you can pop at once; the oldest shrinks away past this
 let W=0,H=0,fl=[],extra=[],ptr={x:-9e3,y:-9e3,vx:0,vy:0,t:0,in:false},grab=null,run=false,last=0,layout='';
 const rnd=(a,b)=>a+Math.random()*(b-a);
 function make(hx,hy,size,col,pop){
@@ -554,13 +554,16 @@ hero.addEventListener('pointermove',e=>{
   const p=local(e),now=performance.now(),dt=Math.max(8,now-ptr.t)/1000;
   if(ptr.in){ptr.vx=(p.x-ptr.x)/dt;ptr.vy=(p.y-ptr.y)/dt;const m=1600,v=Math.hypot(ptr.vx,ptr.vy);if(v>m){ptr.vx*=m/v;ptr.vy*=m/v}}
   ptr.x=p.x;ptr.y=p.y;ptr.t=now;ptr.in=true;
-  if(down&&!grab&&down.f&&Math.hypot(p.x-down.x,p.y-down.y)>6){grab=down.f;hero.classList.add('grabbing')}
-  if(!grab)hero.classList.toggle('grab',!!hit(p));
+  if(down&&!grab&&down.f&&!still.matches&&Math.hypot(p.x-down.x,p.y-down.y)>6){grab=down.f;hero.classList.add('grabbing')}
+  if(!grab)hero.classList.toggle('grab',!still.matches&&!!hit(p));
 });
 hero.addEventListener('pointerleave',e=>{if(!grab){ptr.in=false;hero.classList.remove('grab')}});
 hero.addEventListener('pointerdown',e=>{
-  if(still.matches||e.target.closest('a,button'))return;
-  const p=local(e);ptr.x=p.x;ptr.y=p.y;ptr.in=true;
+  if(e.target.closest('a,button'))return;
+  const p=local(e);
+  // reduced motion: nothing moves, but a tap on empty space still places a flower
+  if(still.matches){down={x:p.x,y:p.y,t:performance.now(),f:hit(p)};return}
+  ptr.x=p.x;ptr.y=p.y;ptr.in=true;
   down={x:p.x,y:p.y,t:performance.now(),f:hit(p)};
   if(down.f)try{hero.setPointerCapture(e.pointerId)}catch(_){}
 });
@@ -568,10 +571,13 @@ function up(e){
   if(!down)return;
   const p=local(e),tap=Math.hypot(p.x-down.x,p.y-down.y)<=6&&performance.now()-down.t<400;
   if(grab){grab.vx=Math.max(-1800,Math.min(1800,grab.vx));grab.vy=Math.max(-1800,Math.min(1800,grab.vy));grab.vr+=grab.vx*.6;grab=null;hero.classList.remove('grabbing')}
-  else if(tap&&down.f){const f=down.f;f.vr+=(Math.random()<.5?-1:1)*rnd(700,1000);f.vy-=260;f.vs+=9}
+  else if(tap&&down.f){if(still.matches){down=null;return}const f=down.f;f.vr+=(Math.random()<.5?-1:1)*rnd(700,1000);f.vy-=260;f.vs+=9}
   else if(tap&&!down.f){
-    const f=make(p.x/W,p.y/H,Math.round(rnd(22,46)),nearMark(e)?Math.floor(rnd(1,4)):Math.floor(rnd(0,4)),true);extra.push(f);
-    const live=extra.filter(x=>!x.dead);if(live.length>10)live[0].dead=true;
+    const calm=still.matches;
+    const f=make(p.x/W,p.y/H,Math.round(rnd(22,46)),nearMark(e)?Math.floor(rnd(1,4)):Math.floor(rnd(0,4)),!calm);extra.push(f);
+    const live=extra.filter(x=>!x.dead);
+    if(live.length>CAP){const o=live[0];if(calm){o.el.remove();extra.splice(extra.indexOf(o),1)}else o.dead=true}
+    if(calm)draw(0);
   }
   down=null;
   if(e.pointerType!=='mouse')ptr.in=false;
