@@ -110,6 +110,8 @@ header{position:sticky;top:0;z-index:5;border-bottom:1px solid var(--line);backg
 .art.mails img{top:10%;width:30%;height:auto;border-radius:12px 12px 0 0;box-shadow:0 18px 40px rgba(20,20,20,.12)}
 .art.mails img:nth-child(1){left:4%;top:16%}.art.mails img:nth-child(2){left:35%}.art.mails img:nth-child(3){left:66%;top:16%}
 .tile:hover .art.mails img{transform:translateY(-4%)}
+/* an odd last project gets its own full-width row instead of leaving a gap */
+@media(min-width:601px){.tile:last-child:nth-child(odd){grid-column:1/-1}.tile:last-child:nth-child(odd) .art{aspect-ratio:21/9}.tile:last-child:nth-child(odd) .art.shot img{object-position:center}}
 .tile p.d{color:var(--soft);font-size:15px;margin-top:-6px}
 .tile .go{display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:500;color:var(--ink);margin-top:-2px}
 .tile .go i{font-style:normal;color:var(--or);transition:transform .3s}
@@ -139,6 +141,7 @@ html.lock{overflow:hidden}
 .cblk h3,.cmh h3{margin:0 0 12px;font-size:14px;font-weight:600;color:var(--or)}
 .cblk ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
 .cblk li{padding:13px 0;border-bottom:1px solid var(--line);font-size:16px;line-height:1.4}
+.clive{margin:clamp(24px,4vh,36px) 0 0}
 .cshots{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,1.6vw,22px);margin-top:clamp(52px,9vh,110px)}
 .cshots figure{margin:0}.cshots .full{grid-column:1/-1}
 .cshots img{display:block;width:100%;height:auto;border-radius:20px;border:1px solid var(--line);background:var(--card)}
@@ -381,7 +384,7 @@ const svc=[
 document.getElementById('svc').innerHTML=svc.map(x=>`<article><svg class="ico" viewBox="0 0 56 56" aria-hidden="true">${x.s}</svg><h3>${x.t}</h3><p>${x.d}</p></article>`).join('');
 
 // selected work: one tile per project, each opens a case study sheet (same structure as adam's portfolio)
-const IMGS={"img/work/email-airtag.jpg": [1200, 7354], "img/work/email-cables.jpg": [1200, 6923], "img/work/email-carbon-black.jpg": [1200, 4705], "img/work/email-olde-dublin.jpg": [1200, 6937], "img/work/email-rocky-point.jpg": [1200, 9120], "img/work/email-rustic-brown.jpg": [1200, 4825], "img/work/email-statik-blaze.jpg": [1200, 4606], "img/work/email-statik-laborday.jpg": [1200, 5278], "img/work/email-statik-powerstand.jpg": [1200, 5746], "img/work/email-statik-state10k.jpg": [1200, 5895], "img/work/email-statik-state5k.jpg": [1200, 5901], "img/work/email-statik-travel.jpg": [1200, 7819], "img/work/email-tempo.jpg": [1200, 6439], "img/work/email-tracking.jpg": [1200, 6726], "img/work/email-wallpapers.jpg": [1200, 6521], "img/work/nomad-bf.jpg": [1800, 1379], "img/work/nomad-cover.jpg": [2400, 1529], "img/work/nomad-end.jpg": [1800, 1379], "img/work/nomad-start.jpg": [1800, 1382]};
+const IMGS={"img/work/email-airtag.jpg": [1200, 7354], "img/work/email-cables.jpg": [1200, 6923], "img/work/email-carbon-black.jpg": [1200, 4705], "img/work/email-olde-dublin.jpg": [1200, 6937], "img/work/email-rocky-point.jpg": [1200, 9120], "img/work/email-rustic-brown.jpg": [1200, 4825], "img/work/email-statik-blaze.jpg": [1200, 4606], "img/work/email-statik-laborday.jpg": [1200, 5278], "img/work/email-statik-powerstand.jpg": [1200, 5746], "img/work/email-statik-state10k.jpg": [1200, 5895], "img/work/email-statik-state5k.jpg": [1200, 5901], "img/work/email-statik-travel.jpg": [1200, 7819], "img/work/email-tempo.jpg": [1200, 6439], "img/work/email-tracking.jpg": [1200, 6726], "img/work/email-wallpapers.jpg": [1200, 6521], "img/work/nomad-bf.jpg": [1800, 1379], "img/work/nomad-cover.jpg": [2400, 1529], "img/work/nomad-end.jpg": [1800, 1379], "img/work/nomad-start.jpg": [1800, 1382], "img/work/tg-events.jpg": [1800, 1125], "img/work/tg-festivals.jpg": [1800, 1125], "img/work/tg-home.jpg": [1800, 1012], "img/work/tg-packages.jpg": [1800, 1125], "img/work/tg-phones.jpg": [1800, 1125], "img/work/tg-photos.jpg": [1800, 1125], "img/work/tg-setlist.jpg": [1800, 1125]};
 const CASES=[
  {id:'nomad',title:'nomad goods',kind:'web, e-commerce, campaigns',years:'2021–2026',sub:'five years designing a tech accessories brand’s website',
   tile:{c:'shot',img:'img/work/nomad-end.jpg',alt:'nomad home page after its redesign, with a floating white menu over a watch band launch'},
@@ -420,7 +423,24 @@ const CASES=[
    ['Snap. Charge. Keep moving.','2x the life cycle of standard lithium-ion. Statik State 10k','img/work/email-statik-state10k.jpg','statik email for the state 10k power bank'],
    ['Missing Monday off already? So are we.','Chargers, mounts and cables, all 20% off sitewide this week.','img/work/email-statik-laborday.jpg','statik labor day sale email'],
    ['Is there anything this cable can’t do?','Integrated kickstand, ultra fast charging, super durable nylon.','img/work/email-statik-powerstand.jpg','statik email for the powerstand cable']]}],
-  stats:[]}
+  stats:[]},
+ {id:'typsy',title:'typsy gypsy',kind:'web design, video',years:'2026',sub:'a cover band’s website, built to get them booked',
+  tile:{c:'shot',img:'img/work/tg-cover.jpg',alt:'typsy gypsy playing on a smoky purple stage, with the band’s name in white spray paint lettering'},
+  d:'a new website for a wisconsin rock cover band, with a way to book them on every page.',
+  img:'img/work/tg-cover.jpg',live:'https://typsygypsyband.com/',
+  facts:[['role','design, direction and build'],['year','2026'],['built with','claude, pages cms and cloudflare'],['status','live']],
+  lead:'typsy gypsy is a rock cover band from wisconsin. their website was redesigned around the one thing it has to do, which is get them booked.',
+  did:['designed the home page in figma, then shaped every other page as it was built','directed the hero video, 17 quick shots cut from the band’s own clips','gave weddings, private events, festivals and public events their own pages, with packages that open the booking form with that package already picked','moved shows and the set list into a google sheet, so past shows drop off on their own','set up an editor so the band can change text, prices and photos themselves','designed the phone version, with its own menu and a book button that stays in view'],
+  shots:[
+   {src:'img/work/tg-home.jpg',cap:'home, opening on the band’s own footage',full:true,alt:'typsy gypsy home page: a singer and a guitarist on a smoky stage, with the band’s name in white spray paint lettering, a tagline and a green book us button'},
+   {src:'img/work/tg-events.jpg',cap:'a page for each kind of gig',alt:'typsy gypsy events page: large photo cards for weddings, private events, festivals and public events'},
+   {src:'img/work/tg-packages.jpg',cap:'wedding packages, set up like product cards',alt:'typsy gypsy wedding packages: four cards from 2 to 5 hours with the 4 hour one outlined in green, and a row of add-on tiles below'},
+   {src:'img/work/tg-photos.jpg',cap:'the photo carousel, on a break from all the black',full:true,alt:'typsy gypsy photo carousel on a cream background: a guitarist with a red guitar in the center, and dimmed live photos on both sides'},
+   {src:'img/work/tg-setlist.jpg',cap:'the set list, with search by song or artist',alt:'typsy gypsy set list page: a search for “lo” showing 11 of 85 songs in three columns'},
+   {src:'img/work/tg-festivals.jpg',cap:'the festivals page',alt:'typsy gypsy festivals page: the band on an outdoor stage in front of trees and a crowd, under the headline want typsy gypsy at your festival?'},
+   {src:'img/work/tg-phones.jpg',cap:'home, weddings and the set list on a phone',full:true,alt:'three phone screens of the typsy gypsy site: the home page, the weddings page and a set list search'}],
+  emails:[],
+  stats:[['8','pages, from weddings to the set list'],['17','shots in the hero video'],['80+','songs in a searchable set list']]}
 ];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const tileArt=c=>c.tile.c==='shot'?`<div class="art shot"><img src="${c.tile.img}" alt="${esc(c.tile.alt)}" loading="lazy" decoding="async"></div>`
@@ -442,7 +462,7 @@ function caseHTML(c,k){
  return `<div class="ck"><b>${String(k+1).padStart(2,'0')}/${String(CASES.length).padStart(2,'0')}</b><span>${esc(c.kind)}</span><span>${esc(c.years)}</span></div>
   <h2 class="ct" id="ct">${esc(c.title)}</h2><p class="csub">${esc(c.sub)}</p>${hero}
   <div class="cgrid"><table class="cfacts">${c.facts.map(([a,b])=>`<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('')}</table>
-   <div><p class="clead">${esc(c.lead)}</p><div class="cblk"><h3>what was done</h3><ul>${c.did.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div></div>
+   <div><p class="clead">${esc(c.lead)}</p><div class="cblk"><h3>what was done</h3><ul>${c.did.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>${c.live?`<p class="clive"><a class="mail" href="${c.live}" target="_blank" rel="noopener">see the live site</a></p>`:''}</div></div>
   ${shots}${mails}${stats}
   <button class="cnext" type="button" data-next="${(k+1)%CASES.length}"><small>next project</small><span>${esc(nx.title)}</span></button>`;
 }
